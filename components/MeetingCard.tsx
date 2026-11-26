@@ -5,6 +5,7 @@ import DeleteMeetingButton from './DeleteMeetingButton';
 
 interface MeetingCardProps {
   meeting: SacramentMeeting;
+  canManage: boolean;
 }
 
 const typeLabels: Record<MeetingType, string> = {
@@ -14,7 +15,7 @@ const typeLabels: Record<MeetingType, string> = {
   general: 'General Conference',
 };
 
-export default function MeetingCard({ meeting }: MeetingCardProps) {
+export default function MeetingCard({ meeting, canManage }: MeetingCardProps) {
   const speakerCount = meeting.speakers.filter((item) => item.type === 'speaker').length;
   const dateLabel = formatMeetingDate(meeting.date);
 
@@ -35,13 +36,17 @@ export default function MeetingCard({ meeting }: MeetingCardProps) {
         >
           View program<span className="sr-only"> for {dateLabel}</span>
         </Link>
-        <Link
-          href={`/meetings/${meeting.id}/edit`}
-          className="font-medium text-blue-800 underline hover:text-blue-600"
-        >
-          Edit<span className="sr-only"> meeting on {dateLabel}</span>
-        </Link>
-        <DeleteMeetingButton id={meeting.id} label={dateLabel} />
+        {canManage && (
+          <>
+            <Link
+              href={`/meetings/${meeting.id}/edit`}
+              className="font-medium text-blue-800 underline hover:text-blue-600"
+            >
+              Edit<span className="sr-only"> meeting on {dateLabel}</span>
+            </Link>
+            <DeleteMeetingButton id={meeting.id} label={dateLabel} />
+          </>
+        )}
       </div>
     </article>
   );

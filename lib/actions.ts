@@ -3,12 +3,22 @@
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { auth } from '@/auth';
 import {
   addMeeting,
   updateMeeting as updateMeetingInDb,
   deleteMeeting as deleteMeetingFromDb,
 } from './meetings-db';
 import type { SacramentMeeting } from './types';
+
+// Never trust the client: every mutation checks for a signed-in bishopric session
+async function requireLeaderSession() {
+  const session = await auth();
+  if (!session?.user) {
+    throw new Error('You must be signed in as a bishopric member to change meetings.');
+  }
+  return session;
+}
 
 // Splits a textarea into one item per non-empty line
 function toLines(value: string): string[] {
@@ -134,6 +144,8 @@ export async function createMeeting(
   _prevState: MeetingFormState,
   formData: FormData
 ): Promise<MeetingFormState> {
+  await requireLeaderSession();
+
   const values = readForm(formData);
   const parsed = MeetingFormSchema.safeParse(values);
 
@@ -165,6 +177,8 @@ export async function updateMeeting(
   _prevState: MeetingFormState,
   formData: FormData
 ): Promise<MeetingFormState> {
+  await requireLeaderSession();
+
   const values = readForm(formData);
   const parsed = MeetingFormSchema.safeParse(values);
 
@@ -196,6 +210,8 @@ export async function updateMeeting(
 }
 
 export async function deleteMeeting(id: number): Promise<void> {
+  await requireLeaderSession();
+
   try {
     await deleteMeetingFromDb(id);
   } catch (error) {

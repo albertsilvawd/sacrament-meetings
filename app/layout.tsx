@@ -7,8 +7,18 @@ import Footer from '@/components/Footer';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Nunez Ward | Sacrament Meeting Planner',
+  metadataBase: new URL('https://sacrament-meetings-nu-rouge.vercel.app'),
+  title: {
+    default: 'Nunez Ward | Sacrament Meeting Planner',
+    template: '%s | Nunez Ward Sacrament Meetings',
+  },
   description: 'Plan, review, and print sacrament meeting programs for the Nunez Ward.',
+  openGraph: {
+    title: 'Nunez Ward Sacrament Meeting Planner',
+    description: 'View and print sacrament meeting programs for the Nunez Ward.',
+    siteName: 'Nunez Ward Sacrament Meetings',
+    type: 'website',
+  },
 };
 
 export const dynamic = 'force-dynamic';
